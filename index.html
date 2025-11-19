@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Змейка</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background-color: #222;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        canvas {
+            background-color: #000;
+            margin-top: 20px;
+            border: 2px solid #fff;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        #score {
+            margin-top: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Змейка</h1>
+    <p>Используй стрелки на клавиатуре, чтобы управлять змейкой</p>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <p id="score">Очки: 0</p>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const box = 20; // размер клетки
+        const canvasSize = 400;
+        let score = 0;
+
+        let snake = [{ x: 8 * box, y: 8 * box }];
+        let food = {
+            x: Math.floor(Math.random() * (canvasSize / box)) * box,
+            y: Math.floor(Math.random() * (canvasSize / box)) * box
+        };
+
+        let direction = 'RIGHT';
+
+        document.addEventListener('keydown', changeDirection);
+
+        function changeDirection(event) {
+            if (event.key === 'ArrowUp' && direction !== 'DOWN') direction = 'UP';
+            if (event.key === 'ArrowDown' && direction !== 'UP') direction = 'DOWN';
+            if (event.key === 'ArrowLeft' && direction !== 'RIGHT') direction = 'LEFT';
+            if (event.key === 'ArrowRight' && direction !== 'LEFT') direction = 'RIGHT';
+        }
+
+        function collision(head, array) {
+            for (let i = 0; i < array.length; i++) {
+                if (head.x === array[i].x && head.y === array[i].y) return true;
+            }
+            return false;
+        }
+
+        function draw() {
+            // очистка поля
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+            // рисуем змейку
+            for (let i = 0; i < snake.length; i++) {
+                ctx.fillStyle = (i === 0) ? 'lime' : 'green';
+                ctx.fillRect(snake[i].x, snake[i].y, box, box);
+            }
+
+            // рисуем еду
+            ctx.fillStyle = 'red';
+            ctx.fillRect(food.x, food.y, box, box);
+
+            // старая голова
+            let snakeX = snake[0].x;
+            let snakeY = snake[0].y;
+
+            if (direction === 'LEFT') snakeX -= box;
+            if (direction === 'RIGHT') snakeX += box;
+            if (direction === 'UP') snakeY -= box;
+            if (direction === 'DOWN') snakeY += box;
+
+            let newHead = { x: snakeX, y: snakeY };
+
+            // проверка столкновений
+            if (
+                snakeX < 0 || snakeX >= canvasSize ||
+                snakeY < 0 || snakeY >= canvasSize ||
+                collision(newHead, snake)
+            ) {
+                clearInterval(game);
+                alert('Игра окончена! Ваш счет: ' + score);
+                return;
+            }
+
+            snake.unshift(newHead);
+
+            // если еда съедена
+            if (snakeX === food.x && snakeY === food.y) {
+                score++;
+                document.getElementById('score').innerText = 'Очки: ' + score;
+                food = {
+                    x: Math.floor(Math.random() * (canvasSize / box)) * box,
+                    y: Math.floor(Math.random() * (canvasSize / box)) * box
+                };
+            } else {
+                snake.pop();
+            }
+        }
+
+        // запуск игры
+        let game = setInterval(draw, 150);
+    </script>
+</body>
+</html>
